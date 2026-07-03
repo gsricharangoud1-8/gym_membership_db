@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Member": {
+      "title": "Member",
+      "description": "A gym member.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the member" },
+        "email": { "type": "string", "format": "email", "description": "Email address" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Date joined" },
+        "planId": { "type": "string", "description": "Reference to the membership plan" },
+        "status": { "type": "string", "enum": ["active", "inactive"], "description": "Current status" },
+        "trainerId": { "type": "string", "description": "Reference to a trainer (optional)" }
+      },
+      "required": ["name", "email", "planId", "status"]
+    },
+    "Trainer": {
+      "title": "Trainer",
+      "description": "A gym trainer.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name" },
+        "specialty": { "type": "string", "description": "Trainer's specialization" },
+        "email": { "type": "string", "format": "email" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email"]
+    },
+    "Plan": {
+      "title": "Membership Plan",
+      "description": "Available gym plans.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "price": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "durationDays", "price"]
+    },
+    "Attendance": {
+      "title": "Attendance Record",
+      "description": "Tracking when members visit the gym.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "timeIn": { "type": "string", "format": "date-time" },
+        "timeOut": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "date", "timeIn"]
+    },
+    "Payment": {
+      "title": "Payment Record",
+      "description": "Financial transactions from members.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "planId": { "type": "string" }
+      },
+      "required": ["memberId", "amount", "date", "status"]
+    }
+  },
+  "firestore": {
+    "/members/{memberId}": { "schema": "Member", "description": "Collection of members" },
+    "/trainers/{trainerId}": { "schema": "Trainer", "description": "Collection of trainers" },
+    "/plans/{planId}": { "schema": "Plan", "description": "Collection of plans" },
+    "/attendance/{attendanceId}": { "schema": "Attendance", "description": "Collection of attendance logs" },
+    "/payments/{paymentId}": { "schema": "Payment", "description": "Collection of payments" }
+  }
+}

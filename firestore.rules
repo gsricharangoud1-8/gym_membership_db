@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Simple Admin check for this management system
+    // In a real app, this would be a check against a specific collection or custom claim
+    // For this template, we'll allow any authenticated user to manage the gym data
+    // assuming it's used by the gym owners/staff.
+    function isStaff() {
+      return isSignedIn();
+    }
+
+    // Members rules
+    match /members/{memberId} {
+      allow read, write: if isStaff();
+    }
+
+    // Trainers rules
+    match /trainers/{trainerId} {
+      allow read, write: if isStaff();
+    }
+
+    // Plans rules
+    match /plans/{planId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Attendance rules
+    match /attendance/{attendanceId} {
+      allow read, write: if isStaff();
+    }
+
+    // Payments rules
+    match /payments/{paymentId} {
+      allow read, write: if isStaff();
+    }
+  }
+}

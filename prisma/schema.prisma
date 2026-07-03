@@ -1,0 +1,73 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:../gym_database.sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Trainer {
+  id        String   @id
+  name      String
+  email     String
+  specialty String
+  joinedAt  String
+  members   Member[]
+
+  @@map("trainers")
+}
+
+model Plan {
+  id           String    @id
+  name         String
+  price        Float
+  durationDays Int
+  description  String?
+  members      Member[]
+  payments     Payment[]
+
+  @@map("plans")
+}
+
+model Member {
+  id         String       @id
+  name       String
+  email      String
+  phone      String
+  planId     String?
+  trainerId  String?
+  joinedAt   String
+  status     String
+  plan       Plan?        @relation(fields: [planId], references: [id])
+  trainer    Trainer?     @relation(fields: [trainerId], references: [id])
+  attendance Attendance[]
+  payments   Payment[]
+
+  @@map("members")
+}
+
+model Attendance {
+  id       String  @id
+  memberId String
+  date     String
+  timeIn   String
+  timeOut  String?
+  member   Member  @relation(fields: [memberId], references: [id])
+
+  @@map("attendance")
+}
+
+model Payment {
+  id       String @id
+  memberId String
+  planId   String
+  amount   Float
+  date     String
+  method   String
+  status   String
+  member   Member @relation(fields: [memberId], references: [id])
+  plan     Plan   @relation(fields: [planId], references: [id])
+
+  @@map("payments")
+}
